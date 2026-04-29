@@ -1,0 +1,53 @@
+@page "/events"
+@using MyBlazorApp.Models
+@using MyBlazorApp.Components
+@using MyBlazorApp.Services
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@inject EventDataService EventDataService
+
+<PageTitle>Events - EventEase</PageTitle>
+
+<div class="events-container">
+    <div class="events-header">
+        <h1>Upcoming Events</h1>
+        <p>Discover and register for amazing corporate and social events.</p>
+    </div>
+    
+    <div class="events-grid">
+        @if (events == null)
+        {
+            <p>Loading events...</p>
+        }
+        else if (events.Count == 0)
+        {
+            <p>No events available at this time.</p>
+        }
+        else
+        {
+            <ErrorBoundary>
+                <Virtualize Items="events" Context="eventItem">
+                    <ItemContent>
+                        <div @key="eventItem.Id">
+                            <EventCard Event="@eventItem" OnRegister="HandleRegisterEvent" />
+                        </div>
+                    </ItemContent>
+                </Virtualize>
+            </ErrorBoundary>
+        }
+    </div>
+</div>
+
+@code {
+    private List<Event>? events;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        events = await EventDataService.GetEventsAsync();
+    }
+    
+    private async Task HandleRegisterEvent(Event ev)
+    {
+        if (ev == null) return;
+        _ = await EventDataService.TryRegisterAttendeeAsync(ev.Id);
+    }
+}
